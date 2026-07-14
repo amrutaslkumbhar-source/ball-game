@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bouncing Ball Runner</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#87ceeb;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family:Arial, sans-serif;
+}
+
+#game{
+    position:relative;
+    width:900px;
+    height:300px;
+    background:white;
+    border:4px solid #333;
+    overflow:hidden;
+}
+
+#ground{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:40px;
+    background:#444;
+}
+
+#ball{
+    position:absolute;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:#ff5252;
+    left:80px;
+    bottom:20px;
+}
+
+.obstacle{
+    position:absolute;
+    width:25px;
+    height:70px;
+    background:#2e7d32;
+    bottom:40px;
+}
+
+#score{
+    position:absolute;
+    top:10px;
+    left:10px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+#gameOver{
+    position:absolute;
+    width:100%;
+    top:45%;
+    text-align:center;
+    font-size:40px;
+    color:red;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="score">Score: 0</div>
+
+<div id="ball"></div>
+
+<div id="ground"></div>
+
+<div id="gameOver">
+Game Over<br>
+Press Space to Restart
+</div>
+
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+const ball = document.getElementById("ball");
+const scoreText = document.getElementById("score");
+const gameOverText = document.getElementById("gameOver");
+
+let y = 0;
+let velocity = 0;
+let gravity = 0.7;
+let jumpPower = -14;
+
+let obstacles = [];
+let score = 0;
+
+let running = true;
+
+function jump(){
+    if(y===0){
+        velocity = jumpPower;
+    }
+}
+
+document.addEventListener("keydown",e=>{
+    if(e.code==="Space"){
+
+        if(!running){
+            restart();
+        }else{
+            jump();
+        }
+
+    }
+});
+
+function createObstacle(){
+
+    const obs=document.createElement("div");
+    obs.className="obstacle";
+    obs.style.left="900px";
+
+    game.appendChild(obs);
+
+    obstacles.push({
+        element:obs,
+        x:200
+    });
+
+}
+
+setInterval(()=>{
+    if(running){
+        createObstacle();
+    }
+},1900);
+
+function update(){
+
+    if(!running) return;
+
+    velocity += gravity;
+    y -= velocity;
+
+    if(y<0){
+        y=0;
+        velocity=0;
+    }
+
+    ball.style.bottom=(40+y)+"px";
+
+    for(let i=obstacles.length-1;i>=0;i--){
+
+        obstacles[i].x-=7;
+
+        obstacles[i].element.style.left=obstacles[i].x+"px";
+
+        if(obstacles[i].x<-30){
+            obstacles[i].element.remove();
+            obstacles.splice(i,1);
+
+            score++;
+            scoreText.innerHTML="Score: "+score;
+            continue;
+        }
+
+        let ballRect=ball.getBoundingClientRect();
+        let obsRect=obstacles[i].element.getBoundingClientRect();
+
+        if(
+            ballRect.left<obsRect.right &&
+            ballRect.right>obsRect.left &&
+            ballRect.top<obsRect.bottom &&
+            ballRect.bottom>obsRect.top
+        ){
+            gameOver();
+        }
+
+    }
+
+    requestAnimationFrame(update);
+
+}
+
+function gameOver(){
+
+    running=false;
+
+    gameOverText.style.display="block";
+
+}
+
+function restart(){
+
+    obstacles.forEach(o=>o.element.remove());
+
+    obstacles=[];
+
+    score=0;
+
+    scoreText.innerHTML="Score: 0";
+
+    y=0;
+
+    velocity=0;
+
+    running=true;
+
+    gameOverText.style.display="none";
+
+    update();
+
+}
+
+update();
+
+</script>
+
+</body>
+</html>
